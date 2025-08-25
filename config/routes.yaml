@@ -1,0 +1,6 @@
+# Routes are now defined directly in controllers using annotations
+# See ExampleController for usage examples
+
+controllers:
+    resource: ../src/Controller/
+    type: attribute

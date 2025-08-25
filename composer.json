@@ -1,0 +1,112 @@
+{
+    "name": "votre-vendor/orange-money-bundle",
+    "description": "Bundle Symfony pour l'intégration des paiements Orange Money avec support complet des webhooks, callbacks et gestion d'erreurs",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": [
+        "symfony",
+        "bundle",
+        "orange-money",
+        "payment",
+        "paiement",
+        "mobile-money",
+        "orange",
+        "webhook",
+        "callback"
+    ],
+    "authors": [
+        {
+            "name": "Votre Nom",
+            "email": "votre.email@example.com",
+            "homepage": "https://votre-site.com",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://github.com/votre-username/orange-money-bundle",
+    "support": {
+        "issues": "https://github.com/votre-username/orange-money-bundle/issues",
+        "source": "https://github.com/votre-username/orange-money-bundle",
+        "docs": "https://github.com/votre-username/orange-money-bundle/blob/main/DOCUMENTATION.md"
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "php": ">=8.1",
+        "ext-ctype": "*",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "symfony/config": "^5.4|^6.0|^7.0",
+        "symfony/console": "^5.4|^6.0|^7.0",
+        "symfony/dependency-injection": "^5.4|^6.0|^7.0",
+        "symfony/framework-bundle": "^5.4|^6.0|^7.0",
+        "symfony/http-client": "^5.4|^6.0|^7.0",
+        "symfony/http-foundation": "^5.4|^6.0|^7.0",
+        "symfony/http-kernel": "^5.4|^6.0|^7.0",
+        "symfony/routing": "^5.4|^6.0|^7.0",
+        "symfony/yaml": "^5.4|^6.0|^7.0",
+        "psr/log": "^1.0|^2.0|^3.0"
+    },
+    "require-dev": {
+        "symfony/phpunit-bridge": "^6.0|^7.0",
+        "symfony/test-pack": "^1.0",
+        "phpunit/phpunit": "^9.0|^10.0"
+    },
+    "suggest": {
+        "symfony/monolog-bundle": "Pour un logging avancé des transactions",
+        "symfony/twig-bundle": "Pour personnaliser les templates de réponse",
+        "symfony/validator": "Pour une validation avancée des paramètres"
+    },
+    "config": {
+        "allow-plugins": {
+            "php-http/discovery": true,
+            "symfony/flex": true,
+            "symfony/runtime": true
+        },
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "classmap-authoritative": true
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\OrangeMoneyBundle\\": "src/OrangeMoneyBundle/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "App\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "php test_orange_money.php",
+        "test-phpunit": "php bin/phpunit tests/OrangeMoneyTestSuite.php",
+        "demo": "php demo_interactive.php",
+        "post-install-cmd": [
+            "@php -r \"copy('vendor/votre-vendor/orange-money-bundle/test_orange_money.php', 'test_orange_money.php');\"",
+            "@php -r \"copy('vendor/votre-vendor/orange-money-bundle/demo_interactive.php', 'demo_interactive.php');\"",
+            "@php -r \"if (!file_exists('tests')) mkdir('tests');\"",
+            "@php -r \"copy('vendor/votre-vendor/orange-money-bundle/tests/OrangeMoneyTestSuite.php', 'tests/OrangeMoneyTestSuite.php');\""
+        ],
+        "post-update-cmd": [
+            "@post-install-cmd"
+        ]
+    },
+    "extra": {
+        "symfony": {
+            "allow-contrib": false,
+            "require": "^5.4|^6.0|^7.0"
+        },
+        "branch-alias": {
+            "dev-main": "1.0-dev"
+        }
+    },
+    "archive": {
+        "exclude": [
+            "/tests",
+            "/.github",
+            "/.idea",
+            "/var",
+            "/.env*",
+            "/phpunit.xml*"
+        ]
+    }
+}
