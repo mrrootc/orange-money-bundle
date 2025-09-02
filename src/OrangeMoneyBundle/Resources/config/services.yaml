@@ -1,0 +1,19 @@
+services:
+    # Configuration par défaut pour les services dans ce bundle
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+        bind:
+            # --- Orange Money ---
+            $clientId: '%orange_money.client_id%'
+            $clientSecret: '%orange_money.client_secret%'
+            $apiBaseUrl: '%orange_money.api_base_url%'
+            $tokenEndpoint: '%orange_money.token_endpoint%'
+            $paymentEndpoint: '%orange_money.payment_endpoint%'
+            $transactionStatusEndpoint: '%orange_money.transaction_status_endpoint%'
+
+
+    # Services du bundle
+    Mrroot\OrangeMoneyBundle\Service\OrangeMoneyService:
+        public: true

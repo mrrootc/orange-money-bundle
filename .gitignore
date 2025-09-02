@@ -16,7 +16,7 @@
 *.swo
 *~
 ###< IDE ###
-
+.github/
 ###> OS ###
 .DS_Store
 .DS_Store?

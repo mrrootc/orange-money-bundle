@@ -1,35 +1,51 @@
-# 🍊 Orange Money Bundle pour Symfony
+# Orange Money Bundle for Symfony
 
-[![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://github.com/mrrootc/orange-money-bundle)
-[![PHP](https://img.shields.io/badge/php-%3E%3D8.1-777BB4.svg)](https://php.net/)
-[![Symfony](https://img.shields.io/badge/symfony-5.4%7C6.x%7C7.x-000000.svg)](https://symfony.com/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Symfony](https://img.shields.io/badge/Symfony-5.4%20%7C%206.x%20%7C%207.x-green.svg)](https://symfony.com/)
+[![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-blue.svg)](https://php.net/)
 
-Bundle Symfony pour l'intégration des paiements Orange Money. Simplifie l'intégration de l'API Orange Money dans vos applications Symfony avec une configuration flexible.
+Symfony bundle for Orange Money payment integration with complete webhook support, callbacks, and advanced error handling.
 
-## ✨ Fonctionnalités
-- ✅ Intégration complète de l'API Orange Money Web Payment
-- 🔧 **Endpoints configurables** via variables d'environnement
-- 🔄 **Gestion complète des callbacks** (succès, annulatio
-- ✅ Logging complet des transactions
-n, notification)
-- 🔐 **URLs de callback configurables** et sécurisées
-- 📝 **Logging complet** des transactions
-- ⚡ **Configuration centralisée** via fichier `.env`
-- 🛡️ **Gestion d'erreurs robuste**
-- 📊 **Support des webhooks** Orange Money
-- 🚀 **Compatible Symfony 5.4, 6.x et 7.x**
+## Features
 
+-  **Orange Money payment initiation**
+-  **Transaction status verification**
+-  **Webhook and notification handling**
+-  **Robust error handling** with logging
+-  **Flexible configuration** via environment variables
+-  **OAuth2 support** for API authentication
+-  **Symfony compatibility** 5.4, 6.x and 7.x
+-  **Automatic data validation**
+-  **Configurable callback URLs**
 
+## Bundle Architecture
 
-## 📋 Prérequis
+### File Structure
 
-- PHP 8.1 ou supérieur
-- Symfony 6.0 ou supérieur
-- Compte développeur Orange Money
-- Extension PHP cURL
+```
+src/OrangeMoneyBundle/
+├── DependencyInjection/
+│   ├── Configuration.php          # Bundle configuration
+│   └── OrangeMoneyExtension.php    # Symfony extension
+├── Exception/
+│   └── OrangeMoneyException.php    # Custom exceptions
+├── Model/
+│   ├── PaymentRequest.php          # Payment request model
+│   └── PaymentResponse.php         # Payment response model
+├── Service/
+│   └── OrangeMoneyService.php      # Main service
+└── OrangeMoneyBundle.php           # Main bundle class
+```
 
-## 🚀 Installation
+### Flow Diagram
+
+```
+Application → PaymentRequest → OrangeMoneyService → Orange Money API
+     ↓              ↓                ↓                    ↓
+Controller ← PaymentResponse ← Token Management ← OAuth2 Response
+```
+
+##  Installation
 
 ### 1. Installation via Composer
 
@@ -37,384 +53,301 @@ n, notification)
 composer require mrrootc/orange-money-bundle
 ```
 
-### 2. Enregistrement du bundle
+### 2. Bundle Registration
 
-Ajoutez le bundle dans `config/bundles.php` :
+Add the bundle to `config/bundles.php`:
 
 ```php
+<?php
+
 return [
-    // ... autres bundles
-    App\OrangeMoneyBundle\OrangeMoneyBundle::class => ['all' => true],
+    Mrroot\OrangeMoneyBundle\OrangeMoneyBundle::class => ['all' => true],
 ];
 ```
 
-### 3. Configuration des variables d'environnement
+### 3. Configuration
 
-Ajoutez ces variables à votre fichier `.env` :
+Create the file `config/packages/orange_money.yaml`:
+
+```yaml
+orange_money:
+    client_id: '%env(OM_CLIENT_ID)%'
+    client_secret: '%env(OM_CLIENT_SECRET)%'
+    api_base_url: '%env(OM_API_BASE_URL)%'
+    token_endpoint: '%env(OM_TOKEN_ENDPOINT)%'
+    payment_endpoint: '%env(OM_PAYMENT_ENDPOINT)%'
+    transaction_status_endpoint: '%env(OM_TRANSACTIONSTATUS_ENDPOINT)%'
+
+parameters:
+    OM_RETURN_URL: '%env(OM_RETURN_URL)%'
+    OM_CANCEL_URL: '%env(OM_CANCEL_URL)%'
+    OM_NOTIF_URL: '%env(OM_NOTIF_URL)%'
+    OM_MERCHANT_KEY: '%env(OM_MERCHANT_KEY)%'
+```
+
+### 4. Environment Variables
+
+Add these variables to your `.env` file:
 
 ```env
-# Identifiants Orange Money
-OM_CLIENT_ID=votre_client_id
-OM_CLIENT_SECRET=votre_client_secret
-OM_MERCHANT_KEY=votre_merchant_key
-
-# Configuration API
+# Orange Money API Configuration
+OM_CLIENT_ID=your_client_id
+OM_CLIENT_SECRET=your_client_secret
+OM_MERCHANT_KEY=your_merchant_key
 OM_API_BASE_URL=https://api.orange.com
+
+# API Endpoints
 OM_TOKEN_ENDPOINT=/oauth/v3/token
 OM_PAYMENT_ENDPOINT=/orange-money-webpay/dev/v1/webpayment
 OM_TRANSACTIONSTATUS_ENDPOINT=/orange-money-webpay/dev/v1/transactionstatus
 
-# URLs de callback
-OM_RETURN_URL=https://votre-site.com/payment/success
-OM_CANCEL_URL=https://votre-site.com/payment/cancel
-OM_NOTIF_URL=https://votre-site.com/payment/notif
+# Callback URLs
+OM_RETURN_URL=https://your-site.com/payment/success
+OM_CANCEL_URL=https://your-site.com/payment/cancel
+OM_NOTIF_URL=https://your-site.com/payment/webhook
 ```
 
-### 4. Configuration Symfony
+## Usage
 
-Ajoutez la configuration dans `config/packages/orange_money.yaml` :
-
-```yaml
-parameters:
-    orange_money:
-        client_id: '%env(OM_CLIENT_ID)%'
-        client_secret: '%env(OM_CLIENT_SECRET)%'
-        merchant_key: '%env(OM_MERCHANT_KEY)%'
-        api_base_url: '%env(OM_API_BASE_URL)%'
-        token_endpoint: '%env(OM_TOKEN_ENDPOINT)%'
-        payment_endpoint: '%env(OM_PAYMENT_ENDPOINT)%'
-        transaction_status_endpoint: '%env(OM_TRANSACTIONSTATUS_ENDPOINT)%'
-        return_url: '%env(OM_RETURN_URL)%'
-        cancel_url: '%env(OM_CANCEL_URL)%'
-        notif_url: '%env(OM_NOTIF_URL)%'
-```
-
-## 🎯 Utilisation
-
-### 1. Injection du service dans votre contrôleur
+### Payment Initiation
 
 ```php
-use App\OrangeMoneyBundle\Service\OrangeMoneyService;
-use App\OrangeMoneyBundle\Model\PaymentRequest;
+<?php
+
+namespace App\Controller;
+
+use Mrroot\OrangeMoneyBundle\Model\PaymentRequest;
+use Mrroot\OrangeMoneyBundle\Service\OrangeMoneyService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 class PaymentController extends AbstractController
 {
-    public function __construct(
-        private OrangeMoneyService $orangeMoneyService
-    ) {}
-
-    #[Route('/payment/init', name: 'payment_init')]
-    public function initPayment(): Response
-    {
-        $paymentRequest = new PaymentRequest(
-            amount: 1000,
-            currency: 'OUV',
-            orderNumber: 'ORDER-' . uniqid(),
-            merchantKey: $this->getParameter('orange_money.merchant_key'),
-            returnUrl: $this->getParameter('orange_money.return_url'),
-            cancelUrl: $this->getParameter('orange_money.cancel_url'),
-            notifUrl: $this->getParameter('orange_money.notif_url')
-        );
-
+    #[Route('/payment/initiate', name: 'payment_initiate', methods: ['POST'])]
+    public function initiatePayment(
+        Request $request,
+        OrangeMoneyService $orangeMoneyService
+    ): JsonResponse {
         try {
-            $response = $this->orangeMoneyService->initiatePayment($paymentRequest);
-            
-            if ($response['success']) {
-                return $this->redirect($response['payment_url']);
-            }
-            
-            throw new \Exception('Erreur lors de l\'initialisation du paiement');
+            // Create payment request
+            $paymentRequest = new PaymentRequest(
+                orderId: 'ORDER_' . uniqid(),
+                amount: 10000, 
+                currency: 'GNF', 
+                reference: 'REF_' . time(),
+                merchantKey: $this->getParameter('OM_MERCHANT_KEY'),
+                returnUrl: $this->getParameter('OM_RETURN_URL'),
+                cancelUrl: $this->getParameter('OM_CANCEL_URL'),
+                notifUrl: $this->getParameter('OM_NOTIF_URL')
+            );
+
+            // Initiate payment
+            $paymentResponse = $orangeMoneyService->initiatePayment($paymentRequest);
+
+            return new JsonResponse([
+                'success' => true,
+                'payment_url' => $paymentResponse->getPaymentUrl(),
+                'pay_token' => $paymentResponse->getPayToken(),
+                'order_id' => $paymentRequest->getOrderId()
+            ]);
+
         } catch (\Exception $e) {
-            return $this->json(['error' => $e->getMessage()], 400);
+            return new JsonResponse([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 400);
         }
     }
 }
 ```
 
-### 2. Gestion des callbacks
+### Payment Status Verification
 
 ```php
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\JsonResponse;
+#[Route('/payment/status/{payToken}', name: 'payment_status')]
+public function checkPaymentStatus(
+    string $payToken,
+    OrangeMoneyService $orangeMoneyService
+): JsonResponse {
+    try {
+        $status = $orangeMoneyService->checkTransactionStatus($payToken);
 
-class CallbackController extends AbstractController
-{
-    // Callback de succès
-    public function success(Request $request): Response
-    {
-        $transactionId = $request->query->get('transaction_id');
-        // Traiter le paiement réussi
-        return $this->render('payment/success.html.twig', [
-            'transaction_id' => $transactionId
+        return new JsonResponse([
+            'pay_token' => $payToken,
+            'status' => $status->getStatus(),
+            'amount' => $status->getAmount(),
+            'currency' => $status->getCurrency()
         ]);
+
+    } catch (\Exception $e) {
+        return new JsonResponse([
+            'error' => $e->getMessage()
+        ], 400);
     }
-    
-    // Callback d'annulation
-    public function cancel(Request $request): Response
-    {
-        // Traiter l'annulation
-        return $this->render('payment/cancel.html.twig');
-    }
-    
-    // Webhook de notification
-    public function webhook(Request $request): JsonResponse
-    {
+}
+```
+
+### Webhook Handling
+
+```php
+#[Route('/payment/webhook', name: 'payment_webhook', methods: ['POST'])]
+public function handleWebhook(
+    Request $request,
+    OrangeMoneyService $orangeMoneyService
+): JsonResponse {
+    try {
         $data = json_decode($request->getContent(), true);
         
-        // Traiter la notification Orange Money
-        // Vérifier la signature, mettre à jour le statut, etc.
+        // Process notification
+        $paymentStatus = $orangeMoneyService->processNotification($data);
         
-        return new JsonResponse(['status' => 'success']);
+        // Your business logic here
+        if ($paymentStatus->getStatus() === 'SUCCESS') {
+            // Confirm order
+        }
+
+        return new JsonResponse([
+            'status' => 'success',
+            'message' => 'Notification processed'
+        ]);
+
+    } catch (\Exception $e) {
+        return new JsonResponse([
+            'status' => 'error',
+            'message' => $e->getMessage()
+        ], 500);
     }
 }
 ```
 
-### 3. Test avec curl
+## Data Models
 
-**Initialisation via POST** :
-```bash
-curl -X POST http://localhost:8000/paiement/init \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 1000,
-    "currency": "XOF",
-    "reference": "CMD123"
-  }'
-```
-
-**Initialisation via GET** :
-```bash
-curl "http://localhost:8000/paiement/init?amount=1000&currency=XOF&reference=CMD123"
-```
-
-**Vérification du statut** :
-```bash
-curl "http://localhost:8000/paiement/status/VOTRE_TOKEN_TRANSACTION"
-```
-
-**Test du webhook** :
-```bash
-curl -X POST http://localhost:8000/paiement/notif \
-  -H "Content-Type: application/json" \
-  -d '{
-    "transaction_id": "TXN123456",
-    "status": "SUCCESS",
-    "amount": 1000,
-    "currency": "XOF"
-  }'
-```
-
-## 🔄 Gestion des callbacks
-
-### URL de retour (succès)
-```
-GET/POST /example/payment/return?pay_token=xxx&order_id=xxx
-```
-
-### URL d'annulation
-```
-GET/POST /example/payment/cancel?pay_token=xxx&order_id=xxx
-```
-
-### Webhook de notification
-```
-POST /example/payment/notification
-Content-Type: application/json
-
-{
-  "status": "SUCCESS",
-  "order_id": "ORDER_123",
-  "pay_token": "xxx",
-  "amount": 1000,
-  "currency": "OUV"
-}
-```
-
-
-
-
-## 🌍 Devises supportées
-
-| Code | Devise | Pays |
-|------|--------|------|
-| OUV  | Ouguiya | Mauritanie |
-| XOF  | Franc CFA Ouest | Sénégal, Côte d'Ivoire, Mali, etc. |
-| XAF  | Franc CFA Central | Cameroun, Gabon, etc. |
-| GNF  | Franc Guinéen | Guinée |
-
-## 📊 Logging
-
-Tous les événements sont automatiquement loggés dans `var/log/orange_money.log` :
-
-- Tentatives de paiement
-- Réponses de l'API
-- Erreurs et exceptions
-- Callbacks reçus
-
-```
-
-## 📚 Documentation API
-
-- [Documentation officielle Orange Money](https://developer.orange.com/apis/orange-money-webpay/)
-- [Guide d'intégration](DOCUMENTATION.md)
-- [Exemples d'utilisation](USAGE.md)
-
-## 🐛 Dépannage
-
-### Erreurs courantes
-
-**"currency XOF unknown for SX"**
-- Vérifiez que la devise correspond au pays configuré
-- Utilisez OUV pour la Mauritanie, XOF pour le Sénégal
-
-**"localhost and 127.0.0.1 are not allowed"**
-- Utilisez des URLs publiques pour les callbacks
-- Configurez un tunnel (ngrok) pour les tests locaux
-
-**"Invalid body field"**
-- Vérifiez la configuration de votre merchant_key
-- Assurez-vous que tous les champs requis sont présents
-
-
-
-## 🔧 Fonctionnalités avancées
-
-### Logging des transactions
-
-Tous les événements sont automatiquement loggés :
-
-```bash
-# Voir les logs Orange Money
-grep "orange_money" var/log/dev.log
-
-# Suivre les logs en temps réel
-tail -f var/log/dev.log | grep "orange_money"
-```
-
-### Gestion des erreurs
+### PaymentRequest
 
 ```php
-use App\OrangeMoneyBundle\Exception\OrangeMoneyException;
+$paymentRequest = new PaymentRequest(
+    orderId: 'ORDER_123',        // Unique order ID
+    amount: 10000,               // Amount 
+    currency: 'OUV',             // Currency (OUV for Ouguiya)
+    reference: 'REF_123',        // Optional reference
+    merchantKey: 'merchant_key', // Merchant key
+    returnUrl: 'https://...',    // Success return URL
+    cancelUrl: 'https://...',    // Cancellation URL
+    notifUrl: 'https://...'      // Notification URL
+);
+```
 
+### PaymentResponse
+
+```php
+// Available methods
+$response->getPaymentUrl();    // Payment URL
+$response->getPayToken();      // Payment token
+$response->getStatus();        // Payment status
+$response->getOrderId();       // Order ID
+$response->getAmount();        // Amount
+$response->getCurrency();      // Currency
+$response->isSuccessful();     // Success verification
+$response->hasError();         // Error verification
+$response->getErrorMessage();  // Error message
+$response->getRawData();       // Raw data
+```
+
+## Security
+
+### Webhook Validation
+
+The bundle automatically validates webhook data:
+
+```php
+// Required fields validated automatically
+$requiredFields = ['pay_token', 'order_id', 'amount'];
+```
+
+### Error Handling
+
+All errors are encapsulated in `OrangeMoneyException`:
+
+```php
 try {
-    $response = $this->orangeMoneyService->initiatePayment($paymentRequest);
+    $paymentResponse = $orangeMoneyService->initiatePayment($paymentRequest);
 } catch (OrangeMoneyException $e) {
-    // Erreurs spécifiques à Orange Money
-    $this->logger->error('Orange Money Error: ' . $e->getMessage());
-} catch (\Exception $e) {
-    // Autres erreurs
-    $this->logger->error('General Error: ' . $e->getMessage());
+    // Orange Money specific error
+    $errorMessage = $e->getMessage();
+    $errorData = $e->getData();
 }
 ```
 
-### Validation des paramètres
+## Logging
 
-```php
-private function validatePaymentData(float $amount, string $currency): bool
-{
-    if ($amount <= 0) {
-        return false;
-    }
-    
-    $supportedCurrencies = ['XOF', 'XAF', 'GNF', 'OUV'];
-    return in_array($currency, $supportedCurrencies);
-}
+The bundle uses Symfony's logging system:
+
+```yaml
+# config/packages/monolog.yaml
+monolog:
+    channels: ['orange_money']
+    handlers:
+        orange_money:
+            type: rotating_file
+            path: '%kernel.logs_dir%/orange_money.log'
+            level: info
+            channels: ['orange_money']
 ```
 
-## 💡 Exemples d'intégration
 
-### Intégration dans un e-commerce
 
-```php
-class OrderController extends AbstractController
-{
-    public function checkout(Order $order): Response
-    {
-        $paymentRequest = new PaymentRequest(
-            amount: $order->getTotal(),
-            currency: 'XOF',
-            reference: $order->getReference(),
-            description: 'Commande #' . $order->getId()
-        );
-        
-        $response = $this->orangeMoneyService->initiatePayment($paymentRequest);
-        
-        // Sauvegarder le token de transaction
-        $order->setPaymentToken($response->getToken());
-        $this->entityManager->flush();
-        
-        return $this->redirect($response->getPaymentUrl());
-    }
-}
+
+
+## Advanced Configuration
+
+### Endpoint Customization for Development or Production Environment
+
+```yaml
+# config/packages/orange_money.yaml
+orange_money:
+    api_base_url: 'https://api.orange.com'
+    payment_endpoint: '/orange-money-webpay/dev/v1/webpayment'
+    transaction_status_endpoint: '/orange-money-webpay/dev/v1/transactionstatus'
 ```
 
-### Service personnalisé
+## Complete Examples
 
-```php
-use App\OrangeMoneyBundle\Service\OrangeMoneyService;
+Implementation examples are integrated directly into this documentation and include:
 
-class PaymentService
-{
-    public function __construct(
-        private OrangeMoneyService $orangeMoneyService,
-        private EntityManagerInterface $entityManager
-    ) {}
-    
-    public function processPayment(float $amount, string $reference): string
-    {
-        $paymentRequest = new PaymentRequest(
-            amount: $amount,
-            currency: 'XOF',
-            reference: $reference
-        );
-        
-        $response = $this->orangeMoneyService->initiatePayment($paymentRequest);
-        
-        // Logique métier personnalisée
-        $this->logPaymentInitiation($response);
-        
-        return $response->getPaymentUrl();
-    }
-    
-    private function logPaymentInitiation($response): void
-    {
-        // Votre logique de logging
-    }
-}
-```
+- Complete payment controller
+- Callback handling
+- Transaction status verification
+- Webhook handling
 
-## 🤝 Contribution
+## Contributing
 
-Les contributions sont les bienvenues ! Consultez [CONTRIBUTING.md](CONTRIBUTING.md) pour plus d'informations.
+Contributions are welcome! Please:
 
-## 📄 Licence
+1. Fork the project
+2. Create a branch for your feature
+3. Commit your changes
+4. Push to the branch
+5. Open a Pull Request
 
-Ce projet est sous licence MIT. Voir le fichier [LICENSE](LICENSE) pour plus de détails.
+## License
 
-## 🆘 Support
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
 
-Pour toute question ou problème :
-- Ouvrez une [issue](https://github.com/mrrootc/orange-money-bundle/issues)
-- Consultez la documentation dans ce README
-- Vérifiez les logs dans `var/log/dev.log`
+## Support
 
-## 📋 Checklist de déploiement
+- **Issues**: [GitHub Issues](https://github.com/mrrootc/orange-money-payment-bundle/issues)
+- **Email**: camaraabdoulayeroo@mail.com
 
-Avant de mettre en production :
+## Changelog
 
-- [ ] ✅ Variables d'environnement configurées
-- [ ] ✅ URLs de callback accessibles publiquement
-- [ ] ✅ Certificats SSL valides (HTTPS obligatoire)
-- [ ] ✅ Logs configurés et monitored
-- [ ] ✅ Tests de bout en bout effectués
-- [ ] ✅ Gestion d'erreurs implémentée
-- [ ] ✅ Validation des webhooks en place
+### v1.0.0
+- First stable version
+- Complete Orange Money API support
+- Webhook handling
+- Complete documentation
 
 ---
 
-**🎉 Félicitations !** Votre intégration Orange Money est maintenant complète. Le bundle est prêt à traiter les paiements Orange Money dans votre application Symfony.
-
-**Développé avec ❤️ pour la communauté Symfony**
+**Developed with ❤️ by [Abdoulaye CAMARA](https://github.com/mrrootc) alias MrROOT**
