@@ -50,6 +50,16 @@ class PaymentResponse
     private ?string $currency;
     
     /**
+     * Notification token for webhook validation
+     */
+    private ?string $notifToken;
+    
+    /**
+     * Transaction ID from Orange Money
+     */
+    private ?string $txnId;
+    
+    /**
      * Raw response data from API
      */
     private array $rawData;
@@ -71,6 +81,8 @@ class PaymentResponse
         $this->orderId = $data['order_id'] ?? null;
         $this->amount = isset($data['amount']) ? (int) $data['amount'] : null;
         $this->currency = $data['currency'] ?? null;
+        $this->notifToken = $data['notif_token'] ?? null;
+        $this->txnId = $data['txnid'] ?? null;
     }
 
     /**
@@ -146,6 +158,31 @@ class PaymentResponse
     public function getCurrency(): ?string
     {
         return $this->currency;
+    }
+
+    /**
+     * Get Notification Token
+     * 
+     * Returns the notification token used for webhook validation.
+     * This token should match the one received in webhook notifications.
+     * 
+     * @return string|null The notification token or null if not available
+     */
+    public function getNotifToken(): ?string
+    {
+        return $this->notifToken;
+    }
+
+    /**
+     * Get Transaction ID
+     * 
+     * Returns the Orange Money transaction ID.
+     * 
+     * @return string|null The transaction ID or null if not available
+     */
+    public function getTxnId(): ?string
+    {
+        return $this->txnId;
     }
 
     /**

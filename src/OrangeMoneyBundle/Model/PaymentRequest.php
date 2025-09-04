@@ -48,29 +48,20 @@ class PaymentRequest
         private string $notifUrl
     ) {
         if (empty($orderId)) {
-            throw new OrangeMoneyException('order_id requis.');
+            throw new OrangeMoneyException('order_id is required.');
         }
         if ($amount <= 0) {
-            throw new OrangeMoneyException('Montant doit être positif.');
+            throw new OrangeMoneyException('Amount must be positive.');
         }
         if (!filter_var($returnUrl, FILTER_VALIDATE_URL)) {
-            throw new OrangeMoneyException('return_url invalide.');
+            throw new OrangeMoneyException('Invalid return_url.');
         }
         if (!filter_var($cancelUrl, FILTER_VALIDATE_URL)) {
-            throw new OrangeMoneyException('cancel_url invalide.');
+            throw new OrangeMoneyException('Invalid cancel_url.');
         }
         if (!filter_var($notifUrl, FILTER_VALIDATE_URL)) {
-            throw new OrangeMoneyException('notif_url invalide.');
+            throw new OrangeMoneyException('Invalid notif_url.');
         }
-
-        $this->orderId = $orderId;
-        $this->amount = $amount;
-        $this->currency = $currency;
-        $this->reference = $reference;
-        $this->merchantKey = $merchantKey;
-        $this->returnUrl = $returnUrl;
-        $this->cancelUrl = $cancelUrl;
-        $this->notifUrl = $notifUrl;
     }
 
     /**

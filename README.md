@@ -8,15 +8,17 @@ Symfony bundle for Orange Money payment integration with complete webhook suppor
 
 ## Features
 
--  **Orange Money payment initiation**
--  **Transaction status verification**
--  **Webhook and notification handling**
--  **Robust error handling** with logging
+-  **Orange Money payment initiation** with comprehensive validation
+-  **Transaction status verification** with enhanced parameters
+-  **Advanced webhook and notification handling** with token validation
+-  **Robust error handling** with detailed logging
 -  **Flexible configuration** via environment variables
--  **OAuth2 support** for API authentication
+-  **OAuth2 support** for secure API authentication
 -  **Symfony compatibility** 5.4, 6.x and 7.x
--  **Automatic data validation**
--  **Configurable callback URLs**
+-  **Automatic data validation** and sanitization
+-  **Configurable callback URLs** with security features
+-  **Webhook spoofing protection** via notification token validation
+-  **Enhanced payment response handling** with comprehensive data access
 
 ## Bundle Architecture
 
@@ -50,7 +52,7 @@ Controller ← PaymentResponse ← Token Management ← OAuth2 Response
 ### 1. Installation via Composer
 
 ```bash
-composer require mrrootc/orange-money-bundle
+composer require mrroot/orange-money-bundle
 ```
 
 ### 2. Bundle Registration
@@ -109,6 +111,10 @@ OM_NOTIF_URL=https://your-site.com/payment/webhook
 
 ## Usage
 
+### Complete Controller Example
+
+For a complete and detailed implementation example, see: **[Controller Example](docs/controller-example.md)**
+
 ### Payment Initiation
 
 ```php
@@ -146,10 +152,16 @@ class PaymentController extends AbstractController
             // Initiate payment
             $paymentResponse = $orangeMoneyService->initiatePayment($paymentRequest);
 
+            // IMPORTANT: Save these values for webhook validation
+            // - $paymentResponse->getPayToken() (payToken)
+            // - $paymentRequest->getOrderId() (orderId)
+            // - $paymentResponse->getNotifToken() (notifToken)
+
             return new JsonResponse([
                 'success' => true,
                 'payment_url' => $paymentResponse->getPaymentUrl(),
                 'pay_token' => $paymentResponse->getPayToken(),
+                'notif_token' => $paymentResponse->getNotifToken(),
                 'order_id' => $paymentRequest->getOrderId()
             ]);
 
@@ -169,16 +181,21 @@ class PaymentController extends AbstractController
 #[Route('/payment/status/{payToken}', name: 'payment_status')]
 public function checkPaymentStatus(
     string $payToken,
+    string $orderId,
+    float $amount,
     OrangeMoneyService $orangeMoneyService
 ): JsonResponse {
     try {
-        $status = $orangeMoneyService->checkTransactionStatus($payToken);
+        // Enhanced status check with required parameters
+        $response = $orangeMoneyService->checkTransactionStatus($payToken, $orderId, $amount);
 
         return new JsonResponse([
             'pay_token' => $payToken,
-            'status' => $status->getStatus(),
-            'amount' => $status->getAmount(),
-            'currency' => $status->getCurrency()
+            'order_id' => $response->getOrderId(),
+            'status' => $response->getStatus(),
+            'amount' => $response->getAmount(),
+            'currency' => $response->getCurrency(),
+            'txn_id' => $response->getTxnId()
         ]);
 
     } catch (\Exception $e) {
@@ -189,7 +206,7 @@ public function checkPaymentStatus(
 }
 ```
 
-### Webhook Handling
+### Webhook Handling with Security Validation
 
 ```php
 #[Route('/payment/webhook', name: 'payment_webhook', methods: ['POST'])]
@@ -198,19 +215,35 @@ public function handleWebhook(
     OrangeMoneyService $orangeMoneyService
 ): JsonResponse {
     try {
-        $data = json_decode($request->getContent(), true);
+        // Retrieve stored values from your database/session
+        // These values should have been saved during payment initiation:
+        $payToken = "your-stored-pay-token";     // Get from database
+        $orderId = "your-stored-order-id";       // Get from database  
+        $notifToken = "your-stored-notif-token"; // Get from database
+        $amount = 50.0;                          // Get from database
+
+        // Optional: Check transaction status separately if needed
+        // $checkResponse = $orangeMoneyService->checkTransactionStatus(
+        //     $payToken,
+        //     $orderId, 
+        //     $amount
+        // );
         
-        // Process notification
-        $paymentStatus = $orangeMoneyService->processNotification($data);
+        $webhookData = json_decode($request->getContent(), true);
+        
+        // Automatic notif_token verification
+        $paymentStatus = $orangeMoneyService->processNotification($webhookData, $notifToken);
         
         // Your business logic here
         if ($paymentStatus->getStatus() === 'SUCCESS') {
             // Confirm order
+            $this->confirmOrder($paymentStatus->getOrderId());
         }
 
         return new JsonResponse([
             'status' => 'success',
-            'message' => 'Notification processed'
+            'message' => 'Notification processed',
+            'txn_id' => $paymentStatus->getTxnId()
         ]);
 
     } catch (\Exception $e) {
@@ -218,6 +251,45 @@ public function handleWebhook(
             'status' => 'error',
             'message' => $e->getMessage()
         ], 500);
+    }
+
+    private function getStoredNotifToken(?string $orderId): ?string
+    {
+        // Retrieve the notification token stored during payment initiation
+        // This could be from database, cache, session, etc.
+        return $orderId ? $this->paymentRepository->getNotifTokenByOrderId($orderId) : null;
+    }
+
+    private function confirmOrder(string $orderId): void
+    {
+        // Your order confirmation logic
+    }
+}
+```
+
+### Transaction Status Verification (Optional)
+
+```php
+public function checkStatus(OrangeMoneyService $orangeMoneyService): JsonResponse
+{
+    try {
+        // Use values saved during payment initiation
+        $response = $orangeMoneyService->checkTransactionStatus(
+            'pay-token-from-initiation',  // Saved payment token
+            'ORDER-123',                  // Saved order ID
+            10000                         // Saved amount
+        );
+        
+        return new JsonResponse([
+            'status' => $response->getStatus(),
+            'transaction_id' => $response->getTxnId(),
+            'order_id' => $response->getOrderId()
+        ]);
+        
+    } catch (OrangeMoneyException $e) {
+        return new JsonResponse([
+            'error' => $e->getMessage()
+        ], 400);
     }
 }
 ```
@@ -245,6 +317,8 @@ $paymentRequest = new PaymentRequest(
 // Available methods
 $response->getPaymentUrl();    // Payment URL
 $response->getPayToken();      // Payment token
+$response->getNotifToken();    // Notification token (for webhook validation)
+$response->getTxnId();         // Transaction ID
 $response->getStatus();        // Payment status
 $response->getOrderId();       // Order ID
 $response->getAmount();        // Amount
@@ -252,18 +326,42 @@ $response->getCurrency();      // Currency
 $response->isSuccessful();     // Success verification
 $response->hasError();         // Error verification
 $response->getErrorMessage();  // Error message
+$response->getErrorCode();     // Error code
+$response->hasPaymentUrl();    // Payment URL validation
 $response->getRawData();       // Raw data
 ```
 
 ## Security
 
-### Webhook Validation
+### Enhanced Webhook Validation
 
-The bundle automatically validates webhook data:
+The bundle provides comprehensive webhook security:
 
 ```php
 // Required fields validated automatically
-$requiredFields = ['pay_token', 'order_id', 'amount'];
+$requiredFields = ['status', 'notif_token', 'txnid'];
+
+
+// Process notification with token validation
+$paymentStatus = $orangeMoneyService->processNotification($data, $expectedNotifToken);
+```
+
+### Webhook Spoofing Protection
+
+To prevent webhook spoofing attacks:
+
+1. **Store the notification token** during payment initiation:
+```php
+$paymentResponse = $orangeMoneyService->initiatePayment($paymentRequest);
+$notifToken = $paymentResponse->getNotifToken();
+// Store this token securely (database, cache, etc.)
+$this->storeNotifToken($paymentRequest->getOrderId(), $notifToken);
+```
+
+2. **Validate the token** in webhook processing:
+```php
+$expectedToken = $this->getStoredNotifToken($orderId);
+$paymentStatus = $orangeMoneyService->processNotification($webhookData, $expectedToken);
 ```
 
 ### Error Handling
@@ -295,10 +393,6 @@ monolog:
             level: info
             channels: ['orange_money']
 ```
-
-
-
-
 
 ## Advanced Configuration
 
@@ -341,6 +435,14 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 - **Email**: camaraabdoulayeroo@mail.com
 
 ## Changelog
+
+### v1.1.0
+- **Enhanced webhook security** with notification token validation
+- **Improved transaction status checking** with required parameters (payToken, orderId, amount)
+- **Extended PaymentResponse model** with notifToken and txnId properties
+- **Code quality improvements** and consistency fixes
+- **Better error handling** and validation
+- **Webhook spoofing protection** implementation
 
 ### v1.0.0
 - First stable version

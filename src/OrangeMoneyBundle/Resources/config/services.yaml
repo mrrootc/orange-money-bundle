@@ -1,5 +1,5 @@
 services:
-    # Configuration par défaut pour les services dans ce bundle
+    # Default configuration for services in this bundle
     _defaults:
         autowire: true
         autoconfigure: true
@@ -14,6 +14,6 @@ services:
             $transactionStatusEndpoint: '%orange_money.transaction_status_endpoint%'
 
 
-    # Services du bundle
+    # Bundle services
     Mrroot\OrangeMoneyBundle\Service\OrangeMoneyService:
         public: true

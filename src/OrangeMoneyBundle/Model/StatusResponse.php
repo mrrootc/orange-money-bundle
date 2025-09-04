@@ -29,7 +29,7 @@ class StatusResponse
     public function __construct(array $data)
     {
         if (!isset($data['status'])) {
-            throw new OrangeMoneyException('Statut de transaction manquant.');
+            throw new OrangeMoneyException('Transaction status missing.');
         }
         $this->status = $data['status'];
         $this->orderId = $data['order_id'] ?? null;

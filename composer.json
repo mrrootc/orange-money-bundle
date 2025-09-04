@@ -1,6 +1,6 @@
 {
     "name": "mrroot/orange-money-bundle",
-    "description": "Bundle Symfony pour l'intégration des paiements Orange Money avec support complet des webhooks, callbacks et gestion d'erreurs",
+    "description": "Symfony bundle for Orange Money payment integration with complete webhook, callback and error handling support",
     "type": "symfony-bundle",
     "license": "MIT",
     "keywords": [
@@ -8,7 +8,7 @@
         "bundle",
         "orange-money",
         "payment",
-        "paiement",
+
         "mobile-money",
         "orange",
         "webhook",
@@ -50,9 +50,9 @@
         "phpunit/phpunit": "^9.0|^10.0"
     },
     "suggest": {
-        "symfony/monolog-bundle": "Pour un logging avancé des transactions",
-        "symfony/twig-bundle": "Pour personnaliser les templates de réponse",
-        "symfony/validator": "Pour une validation avancée des paramètres"
+        "symfony/monolog-bundle": "For advanced transaction logging",
+        "symfony/twig-bundle": "For customizing response templates",
+        "symfony/validator": "For advanced parameter validation"
     },
     "config": {
         "allow-plugins": {
